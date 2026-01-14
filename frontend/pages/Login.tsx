@@ -1,17 +1,17 @@
 
-import React, { useState, useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import React, { useState } from 'react';
+import { login } from '../services/authService';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useToast } from '../context/ToastContext';
 
 const Login: React.FC = () => {
-  const { login, isLoading } = useContext(AuthContext);
   const { addToast } = useToast();
   
   const [rut, setRut] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,12 +19,16 @@ const Login: React.FC = () => {
       addToast({ message: 'Por favor ingrese RUT y contraseña', type: 'warning' });
       return;
     }
+    setLoading(true);
 
     try {
-      await login(rut, password);
+      const res = await login(rut, password);
+      localStorage.setItem("user", JSON.stringify(res.data));
       addToast({ message: 'Sesión iniciada correctamente', type: 'success' });
-    } catch (error) {
-      addToast({ message: 'RUT o contraseña incorrectos', type: 'error' });
+    } catch (err) {
+      addToast({ message: err.message, type: 'error' });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -53,7 +57,7 @@ const Login: React.FC = () => {
                             placeholder="Ej: 11.111.111-1" 
                             value={rut}
                             onChange={(e) => setRut(e.target.value)}
-                            disabled={isLoading}
+                            disabled={loading}
                             autoFocus
                         />
                     </div>
@@ -64,16 +68,16 @@ const Login: React.FC = () => {
                             placeholder="Ingrese su contraseña"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            disabled={isLoading}
+                            disabled={loading}
                         />
                     </div>
                     
                     <Button 
                         type="submit" 
                         className="w-full bg-cku-blue hover:bg-blue-800 text-white" 
-                        disabled={isLoading}
+                        disabled={loading}
                     >
-                        {isLoading ? 'Verificando...' : 'Ingresar'}
+                        {loading ? 'Verificando...' : 'Ingresar'}
                     </Button>
                 </form>
 

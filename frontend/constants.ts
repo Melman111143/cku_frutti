@@ -371,12 +371,6 @@ const RECEPCION_MADUREZ_TEMPLATE: FormTemplate = {
         { key: 'encabezado.tipo_fruta', label: 'Tipo Fruta', type: 'select', options: ['MANZANA', 'PERA'] },
         { key: 'identificacion.variedad', label: 'VARIEDAD', type: 'select', options: [], dynamicOptions: 'variedades' },
         {
-          key: 'identificacion.variedad_rotulada_grupo',
-          label: 'Variedad Rotulada (Grupo)',
-          type: 'select',
-          options: ['ROJAS', 'GALA', 'CRIPPS PINK', 'AMBROSIA', 'FUJI', 'KANZI', 'GRANNY SMITH'],
-        },
-        {
           key: 'identificacion.tamano_muestra',
           label: 'Tamaño de Muestra',
           type: 'integer',
