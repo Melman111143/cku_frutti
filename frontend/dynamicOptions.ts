@@ -23,12 +23,12 @@ export const getDynamicOptions = async (optionType: string): Promise<string[]> =
 
     if (result.success) {
       const options = result.data.map((item: any) => {
-        // Adaptar según la estructura de respuesta
+        // Adaptar según la estructura de respuesta: aceptar 'variedades' o 'variedad'
         if (optionType === 'variedades') {
-          return item.variedad;
+          return item.variedades ?? item.variedad ?? Object.values(item)[0];
         }
         return item;
-      });
+      }).filter(Boolean);
 
       // Guardar en cache
       cache[optionType] = {

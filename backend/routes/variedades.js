@@ -2,6 +2,18 @@ const express = require('express');
 const router = express.Router();
 const { poolPromise } = require('../db');
 
+/*
+    NOTA (EN ESPAÑOL):
+    - Esta ruta consulta la tabla que contiene las variedades.
+    - Busque aquí los nombres de tabla/columna si necesita cambiarlos:
+            - nombre de la tabla: aparece en la cláusula FROM (p. ej. 'manzana')
+            - nombre de la columna: aparece en la lista SELECT o WHERE (p. ej. 'variedades')
+    - Para encontrar rápidamente en el proyecto: busque 'variedades' o el nombre
+        de la tabla actual dentro de `backend/routes`.
+    - Si prefiere parametrizar, considere usar variables de entorno
+        y centralizarlas en un módulo `backend/config.js`.
+*/
+
 // GET: Obtener todas las variedades para el dropdown
 router.get('/', async (req, res) => {
     try {
@@ -14,7 +26,7 @@ router.get('/', async (req, res) => {
         }
 
         const result = await pool.request()
-            .query('SELECT DISTINCT variedad FROM variedades ORDER BY variedad');
+            .query('SELECT DISTINCT [variedades] FROM [dbo].[manzana] ORDER BY [variedades]');
 
         res.json({
             success: true,
@@ -44,7 +56,7 @@ router.get('/:nombre', async (req, res) => {
 
         const result = await pool.request()
             .input('nombre', req.params.nombre)
-            .query('SELECT * FROM variedades WHERE variedad = @nombre');
+            .query('SELECT * FROM [dbo].[manzana] WHERE [variedades] = @nombre');
 
         if (result.recordset.length === 0) {
             return res.status(404).json({ 

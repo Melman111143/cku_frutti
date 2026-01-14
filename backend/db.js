@@ -1,4 +1,14 @@
 require('dotenv').config();
+
+/*
+    NOTA: Nombres clave de la base de datos
+    - `DB_NAME` (en .env): nombre de la base de datos (p. ej. 'frutas').
+    Las referencias a tablas y columnas (p. ej. 'manzana' y 'variedades')
+    suelen aparecer en las rutas/consultas (por ejemplo en
+    backend/routes/variedades.js). Si en el futuro cambian los nombres
+    de la tabla o de la columna, edite las variables de entorno o
+    busque en `backend/routes` las consultas SQL que usan esos nombres.
+*/
 const sql = require('mssql');
 
 const config = {

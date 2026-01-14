@@ -24,6 +24,7 @@ import { v4 as uuidv4 } from "uuid";
 import _ from 'lodash';
 import { PressureMatrixManager, PressureEntry } from "../components/PressureMatrixManager";
 import { Modal } from "../components/ui/Modal";
+import { getDynamicOptions } from "../dynamicOptions";
 
 interface FormFillerProps {
   findTemplate: (id: string) => FormTemplate | undefined;
@@ -52,6 +53,7 @@ const FormFiller: React.FC<FormFillerProps> = ({
   const [activeSection, setActiveSection] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+    const [dynamicOptionsCache, setDynamicOptionsCache] = useState<Record<string, string[]>>({});
   
   const [isDirty, setIsDirty] = useState(false);
   const fromNewRef = useRef(location.state?.fromNew || false);
@@ -73,6 +75,31 @@ const FormFiller: React.FC<FormFillerProps> = ({
   const isEditable = useMemo(() => {
     return !isReadOnly && submission?.status === "Borrador";
   }, [isReadOnly, submission?.status]);
+
+    // Preload dynamic options declared in the template (e.g. 'variedades')
+    useEffect(() => {
+        let mounted = true;
+        const load = async () => {
+            if (!template) return;
+            const types = new Set<string>();
+            for (const section of template.sections) {
+                for (const field of section.fields) {
+                    if (field.dynamicOptions) types.add(field.dynamicOptions);
+                }
+            }
+            for (const t of Array.from(types)) {
+                try {
+                    const opts = await getDynamicOptions(t);
+                    if (!mounted) return;
+                    setDynamicOptionsCache(prev => ({ ...prev, [t]: opts }));
+                } catch (err) {
+                    console.error('Error cargando opciones dinámicas', t, err);
+                }
+            }
+        };
+        load();
+        return () => { mounted = false; };
+    }, [template]);
 
   const handleDataChange = useCallback((key: string, value: any, options?: { newColumns?: any, markAsDirty?: boolean }) => {
     setSubmission((prev) => {
@@ -1572,6 +1599,7 @@ const FormFiller: React.FC<FormFillerProps> = ({
                                 field={field}
                                 value={_.get(submission.data, field.key)}
                                 onChange={(key, val, extra) => handleDataChange(key, val, extra)}
+                                dynamicOptionsCache={dynamicOptionsCache}
                                 isEditable={isEditable}
                                 dynamicSchema={submission.dynamicSchemas?.[field.key]}
                                 error={errors[field.key]}
@@ -1683,7 +1711,8 @@ const RenderField: React.FC<{
   activeColumnKey?: string; 
   onActiveColumnChange?: (key: string) => void;
   highlightThreshold?: number;
-}> = ({ field, value, onChange, isEditable, dynamicSchema, error, activeColumnKey, onActiveColumnChange, highlightThreshold }) => {
+    dynamicOptionsCache?: Record<string, string[]>;
+}> = ({ field, value, onChange, isEditable, dynamicSchema, error, activeColumnKey, onActiveColumnChange, highlightThreshold, dynamicOptionsCache }) => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => onChange(field.key, e.target.value);
   const disabled = !isEditable || !!field.readOnly;
 
@@ -1733,13 +1762,16 @@ const RenderField: React.FC<{
         max={field.validations?.max}
         className="text-sm"
       />;
-    case "select":
-      return (
-        <Select id={field.key} name={field.key} value={value ?? ""} onChange={handleInputChange} disabled={disabled} error={error} className="text-sm">
-          <option value="">-- Seleccionar --</option>
-          {field.options?.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
-        </Select>
-      );
+        case "select":
+            const dynamicOpts = field.dynamicOptions ? (dynamicOptionsCache ? dynamicOptionsCache[field.dynamicOptions] || [] : []) : null;
+            return (
+                <Select id={field.key} name={field.key} value={value ?? ""} onChange={handleInputChange} disabled={disabled} error={error} className="text-sm">
+                    <option value="">-- Seleccionar --</option>
+                    {field.dynamicOptions
+                        ? (dynamicOpts.map((opt) => <option key={opt} value={opt}>{opt}</option>))
+                        : (field.options || []).map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                </Select>
+            );
     case "boolean":
       return <input id={field.key} name={field.key} type="checkbox" className="h-5 w-5 rounded border-gray-300 text-cku-blue focus:ring-cku-blue disabled:opacity-50" checked={!!value} onChange={(e) => onChange(field.key, e.target.checked)} disabled={disabled} />;
     case "textarea":

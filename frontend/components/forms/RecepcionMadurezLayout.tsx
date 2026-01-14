@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { getDynamicOptions } from '../../dynamicOptions';
 import { FormTemplate, FormSubmission, FormField } from '../../types';
 import _ from 'lodash';
 import { DynamicTable } from '../DynamicTable';
@@ -85,6 +86,16 @@ const FieldWrapper: React.FC<{
 
 const RecepcionMadurezLayout: React.FC<LayoutProps> = ({ template, submission, handleDataChange, isEditable }) => {
 
+  const [variedadesOptions, setVariedadesOptions] = useState<string[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    getDynamicOptions('variedades')
+      .then(opts => { if (mounted) setVariedadesOptions(opts || []); })
+      .catch(() => { if (mounted) setVariedadesOptions([]); });
+    return () => { mounted = false; };
+  }, []);
+
     const FW = (props: { fieldKey: string, children?: React.ReactNode }) => (
         <FieldWrapper 
             template={template} 
@@ -129,10 +140,15 @@ const RecepcionMadurezLayout: React.FC<LayoutProps> = ({ template, submission, h
       {/* C, D, E) Bloques de Identificación */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* C) Izquierdo */}
-          <div className="space-y-3">
+              <div className="space-y-3">
               <FW fieldKey="identificacion.codigo" />
               <FW fieldKey="identificacion.productor" />
-              <FW fieldKey="identificacion.variedad" />
+              <FW fieldKey="identificacion.variedad">
+                <Select value={_.get(submission.data, 'identificacion.variedad') ?? ''} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleDataChange('identificacion.variedad', e.target.value)} disabled={!isEditable}>
+                  <option value="">-- Seleccionar --</option>
+                  {variedadesOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </Select>
+              </FW>
               <FW fieldKey="identificacion.huerto" />
               <FW fieldKey="identificacion.n_bins" />
               <FW fieldKey="identificacion.tratamiento_producto" />

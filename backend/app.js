@@ -9,6 +9,7 @@ app.use(express.json());
 
 // Rutas
 app.use('/api/variedades', require('./routes/variedades'));
+app.use('/api/auth', require('./routes/auth'));
 
 // Ruta de prueba
 app.get('/', (req, res) => {

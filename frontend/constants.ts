@@ -1,7 +1,7 @@
 import { FormTemplate, FormSubmission, User, DynamicTableColumn, FieldType } from './types';
 import { v4 as uuidv4 } from 'uuid';
 import { useState, useEffect } from 'react';
-import { getDynamicOptions } from '../services/dynamicOptions';
+
 
 export const MOCK_USER: User = {
   name: 'Juan Pérez',
@@ -369,7 +369,7 @@ const RECEPCION_MADUREZ_TEMPLATE: FormTemplate = {
         { key: 'identificacion.codigo', label: 'CÓDIGO', type: 'text' },
         { key: 'identificacion.productor', label: 'PRODUCTOR', type: 'text' },
         { key: 'encabezado.tipo_fruta', label: 'Tipo Fruta', type: 'select', options: ['MANZANA', 'PERA'] },
-        { key: 'identificacion.variedad', label: 'VARIEDAD', type: 'select', options: ['Gala', 'Fuji', 'Granny Smith', 'Pink Lady', 'Red Delicious'] },
+        { key: 'identificacion.variedad', label: 'VARIEDAD', type: 'select', options: [], dynamicOptions: 'variedades' },
         {
           key: 'identificacion.variedad_rotulada_grupo',
           label: 'Variedad Rotulada (Grupo)',
